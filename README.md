@@ -243,7 +243,7 @@ timed from speaker-notes cues where present.
 
 ```python
 from rhylthyme_importers import SlideDeckImporter
-SlideDeckImporter().import_from_url("talk.pptx")
+SlideDeckImporter(allow_local_files=True).import_from_url("talk.pptx")
 ```
 
 ### Ontime

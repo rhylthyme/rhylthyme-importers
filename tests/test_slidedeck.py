@@ -4,7 +4,7 @@ import pytest
 from pptx import Presentation
 
 from conftest import assert_program_shape
-from rhylthyme_importers import SlideDeckImporter
+from rhylthyme_importers import ImporterRegistry, SlideDeckImporter
 
 
 @pytest.fixture
@@ -33,7 +33,7 @@ def test_recognises_pptx_only():
 
 
 def test_one_step_per_slide_timed_from_speaker_notes(deck):
-    result = SlideDeckImporter().import_from_url(str(deck))
+    result = SlideDeckImporter(allow_local_files=True).import_from_url(str(deck))
     assert result.success, result.error
     program = result.program
     assert_program_shape(program)
@@ -56,12 +56,25 @@ def test_a_plain_deck_is_one_track_of_timed_slides(tmp_path):
         slide.notes_slide.notes_text_frame.text = f"{i + 1} min"
     path = tmp_path / "plain.pptx"
     prs.save(path)
-    program = SlideDeckImporter().import_from_url(str(path)).program
+    program = SlideDeckImporter(allow_local_files=True).import_from_url(str(path)).program
     assert_program_shape(program)
     assert len(program["tracks"]) == 1
     assert [s["duration"]["defaultSeconds"] for s in program["tracks"][0]["steps"]] == [60, 120, 180, 240]
 
 
 def test_missing_file_is_an_error(tmp_path):
-    result = SlideDeckImporter().import_from_url(str(tmp_path / "nope.pptx"))
+    result = SlideDeckImporter(allow_local_files=True).import_from_url(str(tmp_path / "nope.pptx"))
     assert result.success is False
+
+
+def test_registry_offers_slidedeck_for_a_pptx():
+    registered = ImporterRegistry.get("slidedeck")
+    assert isinstance(registered, SlideDeckImporter)
+    assert ImporterRegistry.find_for_url("talk.pptx") is registered
+    assert getattr(registered, "allow_local_files", False) is False
+
+
+def test_default_importer_refuses_a_local_path(deck):
+    result = SlideDeckImporter().import_from_url(str(deck))
+    assert result.success is False
+    assert result.error and "local files are not accepted" in result.error

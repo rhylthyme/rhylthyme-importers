@@ -9,7 +9,7 @@ from typing import Dict, Any, List, Optional
 from pptx import Presentation
 from pptx.util import Inches
 
-from .base import BaseImporter, ImportResult
+from .base import BaseImporter, ImportResult, ImporterRegistry
 
 
 # Speaking rate assumptions
@@ -117,6 +117,12 @@ class SlideDeckImporter(BaseImporter):
     name = "slidedeck"
     description = "Import slide decks (.pptx) as presentation timelines"
     supported_domains: List[str] = []  # File-based, not URL-based
+
+    def __init__(self, allow_local_files: bool = False):
+        # import_from_url() reads a local path. That is for the command line
+        # and for a file this process wrote itself (an upload). An importer
+        # reachable from user input must not open whatever path it is given.
+        self.allow_local_files = allow_local_files
 
     def can_import(self, url_or_query: str) -> bool:
         return url_or_query.lower().endswith('.pptx')
@@ -327,7 +333,17 @@ class SlideDeckImporter(BaseImporter):
         }
 
     def import_from_url(self, url: str) -> ImportResult:
+        if not getattr(self, "allow_local_files", False):
+            return ImportResult(
+                success=False,
+                error="local files are not accepted here; pass the deck to import_from_file",
+                source_type="slidedeck",
+            )
         return self.import_from_file(url)
 
     def search(self, query: str) -> List[Dict[str, Any]]:
         return []
+
+
+# Register the importer
+ImporterRegistry.register(SlideDeckImporter())
