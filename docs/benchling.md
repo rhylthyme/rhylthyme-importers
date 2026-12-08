@@ -9,8 +9,8 @@ timeline at the bench.
 > (Phase 2), AES-GCM token storage with connect/disconnect UI
 > (Phase 3), web URL-paste import + MCP `import_from_source: "benchling"`
 > (Phase 4). Phase 5 adds /connect-page discovery polish and an
-> import cache. See [plans/benchling-importer.md](../../plans/benchling-importer.md)
-> for the roadmap.
+> import cache. Connecting and importing in the web app is covered in the
+> user guide: [docs.rhylthyme.com/web-app/benchling](https://docs.rhylthyme.com/web-app/benchling/).
 
 ---
 

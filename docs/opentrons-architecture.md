@@ -2,9 +2,7 @@
 
 Audience: anyone adding a command, a module kind, a Flex hardware
 feature, or a new entry point. Pairs with
-[`opentrons.md`](./opentrons.md) (user reference) and
-[`plans/opentrons-importer.md`](../../plans/opentrons-importer.md)
-(implementation phasing).
+[`opentrons.md`](./opentrons.md) (user reference).
 
 ## Four modules, one data contract
 
