@@ -5,7 +5,7 @@ Import plugins for converting external data sources into Rhylthyme programs.
 ## Installation
 
 ```bash
-pip install rhylthyme-importers      # TheMealDB, Spoonacular, recipe sites, CookLang, protocols.io, Opentrons, Benchling, Ontime
+pip install rhylthyme-importers      # TheMealDB, Spoonacular, recipe sites, CookLang, protocols.io, Opentrons, Benchling, Ontime, Zwift
 ```
 
 Python 3.12 or newer. From a checkout: `pip install -e ./rhylthyme-importers`.
@@ -70,6 +70,7 @@ for how tracks and cross-track triggers are added afterwards.
 | [`benchling`](#benchling) | Benchling protocols, workflow tasks, notebook entries | protocol URL or id | a Benchling API token |
 | [`slidedeck`](#slide-decks) | PowerPoint `.pptx` | file | nothing |
 | [`ontime`](#ontime) | [Ontime](https://www.getontime.no) run of show | project `.json`, `.xlsx`, CSV/TSV or a pasted table | nothing |
+| [`zwift`](#zwift) | Zwift workouts | `.zwo` file or pasted XML | nothing |
 
 `rhylthyme importers` prints the registered importers; `rhylthyme import <url>`
 picks one by URL, validates the program, writes `<programId>.json` and with
@@ -283,6 +284,28 @@ OntimeImporter().import_from_source(csv_text, title="Product launch")
 A project with several rundowns imports the first one that has events in
 it; pass `rundown=` (an id or a title) to pick another. A full example is
 `tests/fixtures/ontime/product-launch.csv`.
+
+### Zwift
+
+A Zwift workout (`.zwo`) becomes a fitness program: one fixed step per workout
+element — `Warmup`, `SteadyState`, `Ramp`, `IntervalsT`, `MaxEffort`,
+`FreeRide`, `Cooldown` — chained along one `Workout` track against a single
+`trainer`. An `IntervalsT` set is one step of
+`Repeat × (OnDuration + OffDuration)` seconds; the on/off pattern and the power
+targets stay in the step's `metadata.zwift`, and each on-screen `textevent`
+message is added to the description of the step it is shown in.
+
+```bash
+rhylthyme import ride.zwo -i zwift
+```
+
+```python
+from rhylthyme_importers import ZwiftImporter
+ZwiftImporter(allow_local_files=True).import_from_url("ride.zwo")
+ZwiftImporter().import_from_source(zwo_text)
+```
+
+A full example is `tests/fixtures/zwift/threshold-ladder.zwo`.
 
 ## Other commands
 
